@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - {{ block.super }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Page-specific styles for the registration page */
+    .registration-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - var(--header-height) - 6rem); /* Adjust 6rem based on footer height + some padding */
+        padding: 2rem 0;
+    }
+
+    .registration-form-wrapper {
+        background-color: var(--white-color);
+        padding: 2rem 2.5rem; /* More horizontal padding for auth forms */
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        width: 100%;
+        max-width: 480px; /* Max width for the registration box, can be slightly wider than login */
+    }
+
+    .registration-form-wrapper h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Form elements styling (reusing from general/login form styles) */
+    .registration-form-wrapper form .form-field-row { /* Wrapper for label + field + help/error */
+        margin-bottom: 1rem;
+    }
+
+    .registration-form-wrapper form label {
+        font-weight: 500;
+        color: var(--text-color);
+        font-size: 0.95rem;
+        margin-bottom: 0.4rem;
+        display: block; /* Ensure label is on its own line */
+    }
+
+    .registration-form-wrapper form input[type="text"],
+    .registration-form-wrapper form input[type="email"],
+    .registration-form-wrapper form input[type="password"] {
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        padding: 0.7rem 0.9rem; /* Slightly larger padding for auth inputs */
+        font-size: 1rem;
+        color: var(--text-color);
+        background-color: var(--white-color);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        width: 100%;
+        /* margin-bottom: 0.25rem; Removed to be handled by .form-field-row */
+        box-shadow: none;
+    }
+    .registration-form-wrapper form input[type="text"]:focus,
+    .registration-form-wrapper form input[type="email"]:focus,
+    .registration-form-wrapper form input[type="password"]:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        outline: none;
+    }
+
+    /* Help Text */
+    .registration-form-wrapper .help-text {
+        font-size: 0.85rem;
+        color: var(--secondary-color);
+        margin-top: 0.3rem;
+        display: block;
+    }
+
+    /* Error Messages */
+    .registration-form-wrapper .callout.alert { /* General non-field errors */
+        background-color: var(--error-bg);
+        color: var(--error-text);
+        border: 1px solid var(--error-border);
+        border-left-width: 5px !important;
+        border-left-color: var(--error-text) !important;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: var(--border-radius);
+    }
+    .registration-form-wrapper .callout.alert p {
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+    .registration-form-wrapper .callout.alert.small { /* Field-specific errors */
+        padding: 0.5rem 0.8rem;
+        margin-top: 0.4rem; /* Space after input, before error */
+        /* margin-bottom: 0; Removed to be handled by .form-field-row */
+        font-size: 0.85rem;
+    }
+    .registration-form-wrapper .help-text.error { /* Used in the template, but callout will style it */
+        color: var(--error-text);
+    }
+
+
+    /* Submit Button */
+    .registration-form-wrapper .button.success.expanded {
+        background-color: var(--success-text); /* Using darker success from :root */
+        border: 1px solid var(--success-text);
+        color: var(--white-color);
+        padding: 0.8rem 1rem;
+        font-size: 1.05rem;
+        font-weight: 500;
+        border-radius: var(--border-radius);
+        text-align: center;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+        width: 100%;
+        margin-top: 1rem; /* Space above button */
+        margin-bottom: 1.5rem; /* Space below button */
+    }
+    .registration-form-wrapper .button.success.expanded:hover {
+        background-color: #10431c; /* Even darker success */
+        border-color: #10431c;
+    }
+
+    /* Link to Login */
+    .registration-form-wrapper .auth-links {
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+    }
+    .registration-form-wrapper .auth-links a {
+        color: var(--primary-color);
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .registration-form-wrapper .auth-links a:hover {
+        text-decoration: underline;
+        color: var(--primary-hover-color);
+    }
+
+</style>
+
+<div class="grid-x grid-margin-x align-center registration-container">
+    <div class="cell small-11 medium-8 large-6 xlarge-5"> {# Adjusted cell classes for centering #}
+        <div class="registration-form-wrapper">
+            <h2>Регистрация нового пользователя</h2>
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="callout alert">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="form-field-row"> {# Wrapper for each field group #}
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <p class="help-text">{{ field.help_text|safe }}</p>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="callout alert small">
+                                <p class="form-error is-visible">{{ error }}</p> {# Use .form-error.is-visible for Foundation #}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="button success expanded">Зарегистрироваться</button>
+            </form>
+            <p class="auth-links">Уже есть аккаунт? <a href="{% url 'login' %}">Войдите!</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

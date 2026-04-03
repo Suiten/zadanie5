@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить {{ travel.title }}? - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="grid-x grid-margin-x align-center">
+    <div class="cell medium-6 large-5">
+        <h2>Удалить путешествие: "{{ travel.title }}"</h2>
+        <div class="callout alert">
+            <p>Вы уверены, что хотите удалить это путешествие?</p>
+            <p><strong>{{ travel.title }}</strong></p>
+            <p><small>Место: {{ travel.location }}</small></p>
+            <p>Это действие нельзя будет отменить.</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="button alert expanded">Да, удалить</button>
+            <a href="{{ travel.get_absolute_url }}" class="button hollow expanded">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %} 

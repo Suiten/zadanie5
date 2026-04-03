@@ -1,0 +1,479 @@
+<!doctype html>
+<html class="no-js" lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Дневник путешествий{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/css/foundation.min.css" crossorigin="anonymous">
+    <style>
+        /* --- Global & Typography --- */
+        :root {
+            --primary-color: #007bff;
+            --primary-hover-color: #0056b3;
+            --secondary-color: #6c757d;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #343a40;
+            --text-color: #212529;
+            --white-color: #ffffff;
+            --success-bg: #d4edda;
+            --success-text: #155724;
+            --success-border: #c3e6cb;
+            --error-bg: #f8d7da;
+            --error-text: #721c24;
+            --error-border: #f5c6cb;
+            --info-bg: #d1ecf1;
+            --info-text: #0c5460;
+            --info-border: #bee5eb;
+            --warning-bg: #fff3cd;
+            --warning-text: #856404;
+            --warning-border: #ffeeba;
+            --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            --border-radius: 0.3rem;
+            --header-height: 60px; /* Define header height for content offset */
+            --menu-width: 280px; /* Width of the offcanvas menu */
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            font-family: var(--font-family-sans-serif);
+            line-height: 1.6;
+            padding-top: var(--header-height); /* Space for fixed header */
+            position: relative; /* For overlay and menu positioning context */
+            overflow-x: hidden; /* Prevent horizontal scroll from offcanvas menu */
+        }
+
+        body.menu-open {
+            overflow-y: hidden; /* Prevent body scroll when menu is open */
+        }
+
+        .main-content-wrapper {
+            flex: 1 0 auto;
+            padding-top: 1.5rem;
+            padding-bottom: 3rem;
+        }
+
+        a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        a:hover {
+            color: var(--primary-hover-color);
+            text-decoration: underline;
+        }
+
+        /* --- Site Header --- */
+        .site-header {
+            background-color: var(--dark-gray);
+            color: var(--white-color);
+            padding: 0 1rem;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .site-branding a {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--white-color);
+            text-decoration: none;
+        }
+        .site-branding a:hover {
+            color: var(--primary-color);
+        }
+
+        .menu-toggle {
+            background: transparent;
+            border: none;
+            color: var(--white-color);
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex; /* For centering icon if needed */
+            align-items: center;
+            justify-content: center;
+            z-index: 1002; /* Above menu overlay, below menu itself */
+        }
+
+        .menu-toggle-icon {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background-color: var(--white-color);
+            position: relative;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .menu-toggle-icon::before,
+        .menu-toggle-icon::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: inherit;
+            transition: transform 0.2s ease-in-out, top 0.2s ease-in-out;
+        }
+        .menu-toggle-icon::before { top: -7px; }
+        .menu-toggle-icon::after { top: 7px; }
+
+        .menu-toggle.is-active .menu-toggle-icon {
+            background-color: transparent; /* Middle line disappears */
+        }
+        .menu-toggle.is-active .menu-toggle-icon::before {
+            transform: rotate(45deg);
+            top: 0;
+        }
+        .menu-toggle.is-active .menu-toggle-icon::after {
+            transform: rotate(-45deg);
+            top: 0;
+        }
+
+        /* --- Off-Canvas Menu --- */
+        .offcanvas-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: var(--menu-width);
+            max-width: 90vw; /* Ensure it's not too wide on small screens */
+            height: 100vh;
+            background-color: var(--dark-gray);
+            color: var(--light-gray);
+            padding: calc(var(--header-height) + 1rem) 1.5rem 2rem; /* Space for header + content */
+            box-shadow: -3px 0 15px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 1001;
+            overflow-y: auto; /* Scroll if content exceeds height */
+        }
+        .offcanvas-menu.is-open {
+            transform: translateX(0);
+        }
+
+        .menu-close {
+            position: absolute;
+            top: calc(var(--header-height) / 2 - 15px); /* Align with header hamburger */
+            right: 1rem;
+            background: transparent;
+            border: none;
+            color: var(--white-color);
+            font-size: 2rem;
+            line-height: 1;
+            padding: 0.25rem 0.5rem;
+            cursor: pointer;
+        }
+        .menu-close:hover {
+            color: var(--primary-color);
+        }
+
+        .offcanvas-menu ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .offcanvas-menu li {
+            margin-bottom: 0.5rem;
+        }
+        .offcanvas-menu a,
+        .offcanvas-menu .menu-user-greeting {
+            display: block;
+            padding: 0.75rem 0;
+            color: var(--light-gray);
+            font-size: 1.1rem;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+        .offcanvas-menu a:hover,
+        .offcanvas-menu a:focus {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        .offcanvas-menu .menu-user-greeting {
+            font-weight: 500;
+            color: var(--medium-gray);
+            border-bottom: none; /* Or style differently */
+            margin-top: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .offcanvas-menu .button {
+            display: block;
+            width: 100%;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            text-align: center;
+            border-radius: var(--border-radius);
+        }
+        .offcanvas-menu .button.alert {
+            background-color: var(--error-text);
+            color: var(--white-color);
+            border: 1px solid var(--error-text);
+        }
+        .offcanvas-menu .button.alert:hover {
+            background-color: #a02129; /* Darker error */
+            border-color: #a02129;
+        }
+        .offcanvas-menu .button.primary {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border: 1px solid var(--primary-color);
+        }
+        .offcanvas-menu .button.primary:hover {
+            background-color: var(--primary-hover-color);
+            border-color: var(--primary-hover-color);
+        }
+        .offcanvas-menu .button.success {
+            background-color: var(--success-text);
+            color: var(--white-color);
+            border: 1px solid var(--success-text);
+        }
+        .offcanvas-menu .button.success:hover {
+            background-color: #10431c; /* Darker success */
+            border-color: #10431c;
+        }
+
+        /* --- Menu Overlay --- */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0s 0.3s;
+            z-index: 999; /* Below menu, above header toggle (if needed), above content */
+        }
+        .menu-overlay.is-active {
+            opacity: 1;
+            visibility: visible;
+            transition-delay: 0s;
+        }
+
+        /* --- Message Styles (Kept from previous) --- */
+        .messages .callout {
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-left-width: 5px !important;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .messages .success { background-color: var(--success-bg); color: var(--success-text); border-left-color: var(--success-text) !important; }
+        .messages .error   { background-color: var(--error-bg);   color: var(--error-text);   border-left-color: var(--error-text) !important; }
+        .messages .info    { background-color: var(--info-bg);    color: var(--info-text);    border-left-color: var(--info-text) !important; }
+        .messages .warning { background-color: var(--warning-bg); color: var(--warning-text); border-left-color: var(--warning-text) !important; }
+        .messages .close-button {
+            font-size: 1.5rem;
+            top: 0.5rem;
+            right: 0.75rem;
+            color: inherit;
+            opacity: 0.7;
+        }
+        .messages .close-button:hover {
+            opacity: 1;
+        }
+
+        /* --- Card Styles (Kept from previous) --- */
+        .card-travel-image {
+            max-height: 220px;
+            object-fit: cover;
+            width: 100%;
+            border-top-left-radius: var(--border-radius);
+            border-top-right-radius: var(--border-radius);
+        }
+
+        /* --- Footer (Kept from previous) --- */
+        .footer {
+            flex-shrink: 0;
+            padding: 2.5rem 0;
+            background-color: var(--dark-gray);
+            color: var(--medium-gray);
+            text-align: center;
+            margin-top: auto;
+            border-top: 4px solid var(--primary-color);
+        }
+        .footer p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+        .footer a {
+            color: #87cefa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer a:hover {
+            color: var(--white-color);
+            text-decoration: underline;
+        }
+    </style>
+
+</head>
+<body>
+
+<header class="site-header">
+    <div class="site-branding">
+        <a href="{% url 'travel_list' %}">Дневник Путешествий</a>
+    </div>
+    <button class="menu-toggle" id="menu-toggle-button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-navigation">
+        <span class="menu-toggle-icon"></span>
+    </button>
+</header>
+
+<nav class="offcanvas-menu" id="main-navigation" aria-hidden="true">
+    <button class="menu-close" id="menu-close-button" aria-label="Закрыть меню">×</button>
+    <ul>
+        <li><a href="{% url 'travel_list' %}">Все путешествия</a></li>
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'user_travels' %}">Мои путешествия</a></li>
+            <li><a href="{% url 'travel_create' %}">Добавить путешествие</a></li>
+            <li class="menu-user-greeting">Привет, {{ user.username }}!</li>
+            <li>
+                <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="button alert">Выйти</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}" class="button primary">Войти</a></li>
+            <li><a href="{% url 'signup' %}" class="button success">Регистрация</a></li>
+        {% endif %}
+    </ul>
+</nav>
+<div class="menu-overlay" id="menu-overlay"></div>
+
+
+<div class="main-content-wrapper">
+    <div class="grid-container">
+        <div class="grid-x grid-padding-x">
+            <div class="cell small-12">
+                {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                            <div class="callout {{ message.tags }}" data-closable>
+                                {{ message }}
+                                <button class="close-button" aria-label="Dismiss alert" type="button" data-close>
+                                    <span aria-hidden="true">×</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="grid-container">
+        <div class="grid-x">
+            <div class="cell small-12">
+                <p>© {% now "Y" %} Дневник путешествий. Все права защищены (или нет).</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/js/foundation.min.js" crossorigin="anonymous"></script>
+<script>
+  $(document).foundation(); // For other Foundation components like messages
+</script>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const menuToggleButton = document.getElementById('menu-toggle-button');
+    const menuCloseButton = document.getElementById('menu-close-button');
+    const offcanvasMenu = document.getElementById('main-navigation');
+    const menuOverlay = document.getElementById('menu-overlay');
+    const body = document.body;
+    let lastFocusedElement;
+
+    function openMenu() {
+        lastFocusedElement = document.activeElement; // Store last focused element
+        offcanvasMenu.classList.add('is-open');
+        offcanvasMenu.setAttribute('aria-hidden', 'false');
+        menuToggleButton.classList.add('is-active');
+        menuToggleButton.setAttribute('aria-expanded', 'true');
+        menuOverlay.classList.add('is-active');
+        body.classList.add('menu-open');
+
+        // Focus the close button or first focusable element in menu
+        menuCloseButton.focus();
+
+        // Trap focus
+        offcanvasMenu.addEventListener('keydown', trapFocus);
+    }
+
+    function closeMenu() {
+        offcanvasMenu.classList.remove('is-open');
+        offcanvasMenu.setAttribute('aria-hidden', 'true');
+        menuToggleButton.classList.remove('is-active');
+        menuToggleButton.setAttribute('aria-expanded', 'false');
+        menuOverlay.classList.remove('is-active');
+        body.classList.remove('menu-open');
+
+        offcanvasMenu.removeEventListener('keydown', trapFocus);
+
+        // Return focus to the element that opened the menu
+        if (lastFocusedElement) {
+            lastFocusedElement.focus();
+        }
+    }
+
+    function trapFocus(event) {
+        if (event.key !== 'Tab') return;
+
+        const focusableElements = offcanvasMenu.querySelectorAll(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        const firstFocusableElement = focusableElements[0];
+        const lastFocusableElement = focusableElements[focusableElements.length - 1];
+
+        if (event.shiftKey) { // Shift + Tab
+            if (document.activeElement === firstFocusableElement) {
+                lastFocusableElement.focus();
+                event.preventDefault();
+            }
+        } else { // Tab
+            if (document.activeElement === lastFocusableElement) {
+                firstFocusableElement.focus();
+                event.preventDefault();
+            }
+        }
+    }
+
+    menuToggleButton.addEventListener('click', openMenu);
+    menuCloseButton.addEventListener('click', closeMenu);
+    menuOverlay.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && offcanvasMenu.classList.contains('is-open')) {
+            closeMenu();
+        }
+    });
+});
+</script>
+{% endblock %}
+
+</body>
+</html>

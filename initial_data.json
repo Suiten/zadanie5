@@ -1,0 +1,148 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$720000$k1j2l3h4g5f6e7d8c9b0a1$LbKkLp3zQ8bN7xT2zV5rY4oU9iI8yE7gH6jK1lP0mN3=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "путешественница_анна",
+      "first_name": "Анна",
+      "last_name": "Иванова",
+      "email": "anna@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2023-01-15T10:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$720000$o1p2q3r4s5t6u7v8w9x0y1$aB3cD4eF5gH6iJ7kL8mN9oP0qR2sT3uV4wX5yZ6=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "исследователь_борис",
+      "first_name": "Борис",
+      "last_name": "Петров",
+      "email": "boris@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2023-02-20T11:30:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.travel",
+    "pk": 1,
+    "fields": {
+      "user": 1,
+      "title": "Парижские каникулы",
+      "description": "Незабываемое путешествие в город любви и огней. Посещение Эйфелевой башни, Лувра и прогулки по Монмартру.",
+      "location": "Париж, Франция",
+      "cost": "1250.75",
+      "mobility_rating": 5,
+      "safety_rating": 4,
+      "created_at": "2023-03-10T14:00:00Z",
+      "updated_at": "2023-03-15T10:20:00Z"
+    }
+  },
+  {
+    "model": "diary.travel",
+    "pk": 2,
+    "fields": {
+      "user": 1,
+      "title": "Римские приключения",
+      "description": "Погружение в историю Вечного города: Колизей, Римский форум, Пантеон и, конечно, вкуснейшая итальянская паста!",
+      "location": "Рим, Италия",
+      "cost": "980.50",
+      "mobility_rating": 4,
+      "safety_rating": 5,
+      "created_at": "2023-05-01T09:30:00Z",
+      "updated_at": "2023-05-05T16:45:00Z"
+    }
+  },
+  {
+    "model": "diary.travel",
+    "pk": 3,
+    "fields": {
+      "user": 2,
+      "title": "Токийский экспресс: Неоновые сны",
+      "description": "Путешествие в будущее! Исследование ультрасовременного Токио, от шумной Сибуи до спокойных садов Императорского дворца.",
+      "location": "Токио, Япония",
+      "cost": "2300.00",
+      "mobility_rating": 5,
+      "safety_rating": 5,
+      "created_at": "2023-07-20T18:00:00Z",
+      "updated_at": "2023-07-25T12:10:00Z"
+    }
+  },
+  {
+    "model": "diary.travel",
+    "pk": 4,
+    "fields": {
+      "user": 2,
+      "title": "Поход в горы Алтая",
+      "description": "Единение с природой в величественных Алтайских горах. Чистый воздух, горные озера и звездное небо.",
+      "location": "Алтайские горы, Россия",
+      "cost": "350.00",
+      "mobility_rating": 3,
+      "safety_rating": 3,
+      "created_at": "2023-09-01T08:00:00Z",
+      "updated_at": "2023-09-03T19:50:00Z"
+    }
+  },
+  {
+    "model": "diary.travelimage",
+    "pk": 1,
+    "fields": {
+      "travel": 1,
+      "image": "travel_images/paris_eiffel.jpg",
+      "caption": "Вид на Эйфелеву башню вечером",
+      "uploaded_at": "2023-03-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "diary.travelimage",
+    "pk": 2,
+    "fields": {
+      "travel": 1,
+      "image": "travel_images/paris_louvre.jpg",
+      "caption": "Пирамида Лувра",
+      "uploaded_at": "2023-03-12T15:30:00Z"
+    }
+  },
+  {
+    "model": "diary.travelimage",
+    "pk": 3,
+    "fields": {
+      "travel": 2,
+      "image": "travel_images/rome_colosseum.jpg",
+      "caption": "Величественный Колизей",
+      "uploaded_at": "2023-05-02T11:00:00Z"
+    }
+  },
+  {
+    "model": "diary.travelimage",
+    "pk": 4,
+    "fields": {
+      "travel": 3,
+      "image": "travel_images/tokyo_shibuya.jpg",
+      "caption": "Знаменитый перекресток Сибуя",
+      "uploaded_at": "2023-07-21T14:20:00Z"
+    }
+  },
+  {
+    "model": "diary.travelimage",
+    "pk": 5,
+    "fields": {
+      "travel": 3,
+      "image": "travel_images/tokyo_sensoji_nonexistent.jpg",
+      "caption": "Храм Сэнсо-дзи в Асакусе (тест плейсхолдера)",
+      "uploaded_at": "2023-07-22T09:45:00Z"
+    }
+  }
+] 

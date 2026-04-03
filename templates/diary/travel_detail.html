@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ travel.title }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Page-specific styles for the travel detail page */
+    .travel-detail-container {
+        padding-top: 1rem; /* Add some space at the top */
+        padding-bottom: 2rem; /* Space at the bottom */
+    }
+
+    .travel-detail-card {
+        background-color: var(--white-color);
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        margin-bottom: 2rem; /* Space before back buttons */
+    }
+
+    /* Card Header (Divider) */
+    .travel-detail-card .card-divider {
+        background-color: var(--light-gray);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--medium-gray);
+        border-top-left-radius: var(--border-radius); /* Match card radius */
+        border-top-right-radius: var(--border-radius);
+    }
+
+    .travel-detail-card .card-divider h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+        margin-bottom: 0; /* Remove default h2 margin */
+        line-height: 1.3;
+    }
+
+    .travel-detail-card .card-divider .button {
+        margin-left: 0.5rem;
+        font-size: 0.85rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: var(--border-radius);
+    }
+    .travel-detail-card .card-divider .button.primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    .travel-detail-card .card-divider .button.primary:hover {
+        background-color: var(--primary-hover-color);
+        border-color: var(--primary-hover-color);
+    }
+    .travel-detail-card .card-divider .button.alert {
+        background-color: var(--error-text);
+        border-color: var(--error-text);
+    }
+    .travel-detail-card .card-divider .button.alert:hover {
+        background-color: #a02129; /* Darker error */
+        border-color: #a02129;
+    }
+
+
+    /* Image Gallery (Orbit) & Single Image */
+    .travel-detail-card .orbit {
+        border-bottom: 1px solid var(--medium-gray);
+        background-color: var(--dark-gray); /* Dark background for contrast */
+    }
+    .travel-detail-card .orbit-image {
+        max-height: 500px; /* Adjust as needed */
+        width: auto; /* Let height control */
+        margin: 0 auto; /* Center if image is narrower than container */
+        object-fit: contain; /* Show whole image, letterbox if needed */
+    }
+    .travel-detail-card .orbit-caption {
+        background-color: rgba(0,0,0,0.7);
+        color: var(--white-color);
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+    }
+    .travel-detail-card .orbit-controls button {
+        background-color: rgba(0,0,0,0.4);
+        color: var(--white-color);
+        transition: background-color 0.2s ease;
+    }
+    .travel-detail-card .orbit-controls button:hover {
+        background-color: rgba(0,0,0,0.7);
+    }
+    .travel-detail-card .orbit-bullets button {
+        background-color: rgba(255,255,255,0.4);
+    }
+    .travel-detail-card .orbit-bullets button.is-active {
+        background-color: var(--white-color);
+    }
+    .travel-detail-card .single-image-display {
+        width: 100%;
+        height: auto;
+        max-height: 500px; /* Consistent with orbit */
+        object-fit: cover; /* Or contain, depending on desired effect */
+        display: block; /* Remove extra space below image */
+        border-bottom: 1px solid var(--medium-gray);
+    }
+    .travel-detail-card .no-photos-placeholder {
+        padding: 3rem 1rem;
+        background-color: var(--medium-gray);
+        text-align: center;
+        color: var(--secondary-color);
+        font-size: 1rem;
+        border-bottom: 1px solid var(--dark-gray);
+    }
+    .travel-detail-card .no-photos-placeholder p {
+        margin-bottom: 0;
+    }
+
+    /* Card Section (Details) */
+    .travel-detail-card .card-section {
+        padding: 1.5rem;
+    }
+    .travel-detail-card .card-section p {
+        font-size: 1rem;
+        color: var(--text-color);
+        margin-bottom: 0.75rem;
+        line-height: 1.7;
+    }
+    .travel-detail-card .card-section p strong {
+        color: var(--dark-gray);
+        font-weight: 600;
+        margin-right: 0.3em;
+    }
+    .travel-detail-card .card-section hr {
+        border: 0;
+        height: 1px;
+        background-color: var(--medium-gray);
+        margin: 1.5rem 0;
+    }
+    .travel-detail-card .card-section h4 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+        margin-top: 0;
+        margin-bottom: 0.75rem;
+    }
+
+    /* Back Navigation Buttons */
+    .back-navigation-buttons {
+        margin-top: 0; /* Remove extra top margin if card already has margin-bottom */
+        display: flex;
+        flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+        gap: 0.75rem; /* Space between buttons */
+    }
+    .back-navigation-buttons .button.hollow {
+        border-color: var(--secondary-color);
+        color: var(--secondary-color);
+        font-weight: 500;
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+        border-radius: var(--border-radius);
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .back-navigation-buttons .button.hollow:hover {
+        background-color: var(--secondary-color);
+        color: var(--white-color);
+        border-color: var(--secondary-color);
+    }
+    .back-navigation-buttons .button.hollow .arrow { /* For the ← */
+        margin-right: 0.3em;
+        font-weight: bold;
+    }
+
+</style>
+
+<div class="grid-x grid-margin-x travel-detail-container">
+    <div class="cell small-12 medium-10 large-8 medium-offset-1 large-offset-2">
+        <div class="card travel-detail-card">
+            <div class="card-divider">
+                <div class="grid-x align-justify align-middle">
+                    <div class="cell auto">
+                        <h2>{{ travel.title }}</h2>
+                    </div>
+                    {% if user.is_authenticated and user == travel.user %}
+                        <div class="cell shrink">
+                            <a href="{% url 'travel_edit' travel.pk %}" class="button primary small">Редактировать</a>
+                            <a href="{% url 'travel_delete' travel.pk %}" class="button alert small">Удалить</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if images %}
+                <div class="orbit" role="region" aria-label="Фотографии путешествия" data-orbit data-options="animInFromLeft:fade-in; animInFromRight:fade-in; animOutToLeft:fade-out; animOutToRight:fade-out; autoPlay:false; timerDelay:5000;">
+                    <div class="orbit-wrapper">
+                        <div class="orbit-controls">
+                            <button class="orbit-previous"><span class="show-for-sr">Предыдущий слайд</span>◀︎</button>
+                            <button class="orbit-next"><span class="show-for-sr">Следующий слайд</span>▶︎</button>
+                        </div>
+                        <ul class="orbit-container">
+                            {% for img_obj in images %}
+                                <li class="{% if forloop.first %}is-active {% endif %}orbit-slide">
+                                    <figure class="orbit-figure">
+                                        <img class="orbit-image" src="{{ img_obj.get_display_url }}" alt="{{ img_obj.caption|default:travel.title }}">
+                                        {% if img_obj.caption %}
+                                        <figcaption class="orbit-caption text-center">{{ img_obj.caption }}</figcaption>
+                                        {% endif %}
+                                    </figure>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% if images|length > 1 %}
+                    <nav class="orbit-bullets">
+                        {% for img_obj in images %}
+                        <button class="{% if forloop.first %}is-active{% endif %}" data-slide="{{ forloop.counter0 }}">
+                            <span class="show-for-sr">Слайд {{ forloop.counter }}</span>
+                            {% if forloop.first %}<span class="show-for-sr"> (текущий слайд)</span>{% endif %}
+                        </button>
+                        {% endfor %}
+                    </nav>
+                    {% endif %}
+                </div>
+            {% elif travel.images.first %}
+                 <img src="{{ travel.images.first.get_display_url }}" alt="Фото {{ travel.title }}" class="single-image-display">
+            {% else %}
+                <div class="no-photos-placeholder">
+                    <p>Для этого путешествия пока нет фотографий.</p>
+                </div>
+            {% endif %}
+
+            <div class="card-section">
+                <p><strong>Автор:</strong> {{ travel.user.username }}</p>
+                <p><strong>Дата создания:</strong> {{ travel.created_at|date:"d F Y, H:i" }}</p> {# Changed date format slightly #}
+                <p><strong>Местоположение:</strong> {{ travel.location }}</p>
+                {% if travel.cost %}
+                    <p><strong>Примерная стоимость:</strong> {{ travel.cost }} у.е.</p>
+                {% endif %}
+                
+                {% if travel.mobility_rating or travel.safety_rating %}
+                <hr>
+                <h4>Оценки:</h4>
+                {% if travel.mobility_rating %}
+                    <p><strong>Удобство передвижения:</strong> {{ travel.get_mobility_rating_display }} ({{ travel.mobility_rating }}/5)</p>
+                {% endif %}
+                {% if travel.safety_rating %}
+                    <p><strong>Безопасность:</strong> {{ travel.get_safety_rating_display }} ({{ travel.safety_rating }}/5)</p>
+                {% endif %}
+                {% endif %}
+
+                <hr>
+                <h4>Описание:</h4>
+                <div>{{ travel.description|linebreaksbr }}</div> {# Wrapped description in a div for potential future styling #}
+            </div>
+        </div>
+
+        <div class="back-navigation-buttons">
+            <a href="{% url 'travel_list' %}" class="button hollow"><span class="arrow">←</span> Ко всем путешествиям</a>
+            {% if user.is_authenticated and user == travel.user %}
+                 <a href="{% url 'user_travels' %}" class="button hollow"><span class="arrow">←</span> К моим путешествиям</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

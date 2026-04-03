@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои путешествия - {{ block.super }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Page-specific styles for "My Travels" */
+    .page-header-container {
+        padding-top: 0.5rem; /* Added padding top */
+        margin-bottom: 1rem; /* Space below header section */
+    }
+    .page-title {
+        font-size: 2.2rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+        margin-bottom: 0; /* Remove default h1 margin */
+    }
+    .add-travel-button {
+        font-size: 0.95rem;
+        font-weight: 500;
+        padding: 0.6rem 1.2rem;
+        border-radius: var(--border-radius);
+        background-color: var(--success-text); /* Using darker green for primary action */
+        color: var(--white-color);
+        border: 1px solid var(--success-text);
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .add-travel-button:hover {
+        background-color: #10431c; /* Even darker success */
+        border-color: #10431c;
+        color: var(--white-color);
+    }
+
+    .page-hr {
+        border: 0;
+        height: 1px;
+        background-color: var(--medium-gray);
+        margin-bottom: 2rem;
+    }
+
+    /* Travel Card Styling (largely reused from travel_list.html) */
+    .travel-card-list .cell {
+        display: flex;
+        margin-bottom: 1.5rem;
+    }
+
+    .card.travel-item-card {
+        background-color: var(--white-color);
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+        transition: box-shadow 0.3s ease-in-out, transform 0.2s ease-in-out;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+    }
+
+    .card.travel-item-card:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+        transform: translateY(-3px);
+    }
+
+    .card.travel-item-card .card-travel-image {
+        border-bottom: 1px solid var(--medium-gray);
+        max-height: 200px;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    .card.travel-item-card .card-section {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    .card.travel-item-card .card-section h4 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+    }
+    .card.travel-item-card .card-section h4 a {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--dark-gray);
+    }
+    .card.travel-item-card .card-section h4 a:hover {
+        color: var(--primary-color);
+    }
+
+    .card.travel-item-card .card-section p {
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        margin-bottom: 0.4rem;
+        line-height: 1.5;
+    }
+    .card.travel-item-card .card-section p.travel-description {
+        flex-grow: 1;
+        margin-bottom: 1rem;
+    }
+    .card.travel-item-card .card-section p strong {
+        color: var(--text-color);
+        font-weight: 500;
+    }
+
+    /* Card Action Buttons */
+    .card-actions {
+        margin-top: auto; /* Pushes buttons to the bottom */
+        display: flex;
+        flex-wrap: wrap; /* Allow buttons to wrap if space is tight */
+        gap: 0.5rem; /* Space between buttons */
+    }
+    .card-actions .button.small {
+        font-weight: 500;
+        padding: 0.45rem 0.8rem; /* Slightly smaller padding for small buttons */
+        font-size: 0.8rem;
+        border-radius: var(--border-radius);
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        flex-grow: 1; /* Allow buttons to grow, or set specific widths */
+        min-width: 90px; /* Minimum width for readability */
+        text-align: center;
+    }
+    .card-actions .button.small.hollow { /* Подробнее */
+        border-color: var(--secondary-color); /* Using secondary for "Подробнее" to differentiate */
+        color: var(--secondary-color);
+    }
+    .card-actions .button.small.hollow:hover {
+        background-color: var(--secondary-color);
+        color: var(--white-color);
+    }
+    .card-actions .button.small.primary.hollow { /* Редактировать */
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+    .card-actions .button.small.primary.hollow:hover {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+    }
+    .card-actions .button.small.alert.hollow { /* Удалить */
+        border-color: var(--error-text);
+        color: var(--error-text);
+    }
+    .card-actions .button.small.alert.hollow:hover {
+        background-color: var(--error-text);
+        color: var(--white-color);
+    }
+
+
+    /* Pagination Styling (reused from travel_list.html) */
+    .pagination {
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .pagination a,
+    .pagination span {
+        padding: 0.6rem 0.9rem;
+        margin: 0.2rem;
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--border-radius);
+        color: var(--primary-color);
+        font-size: 0.9rem;
+        transition: all 0.2s ease-in-out;
+        min-width: 40px;
+        text-align: center;
+    }
+    .pagination a:hover {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        border-color: var(--primary-color);
+    }
+    .pagination .current {
+        background-color: var(--primary-color);
+        color: var(--white-color);
+        border-color: var(--primary-color);
+        font-weight: 600;
+        cursor: default;
+    }
+    .pagination .disabled {
+        color: var(--secondary-color);
+        pointer-events: none;
+        opacity: 0.6;
+        background-color: var(--light-gray);
+    }
+    .pagination .ellipsis {
+        padding: 0.6rem 0.3rem;
+        border: none;
+        color: var(--secondary-color);
+        background-color: transparent;
+        min-width: auto;
+    }
+
+    /* "No travels" Callout Styling */
+    .callout.no-user-travels-warning {
+        background-color: var(--warning-bg);
+        color: var(--warning-text);
+        border-left: 5px solid var(--warning-text);
+        padding: 1.25rem 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .callout.no-user-travels-warning p {
+        margin-bottom: 0;
+        font-size: 1rem;
+    }
+    .callout.no-user-travels-warning a {
+        color: var(--warning-text);
+        font-weight: 600;
+        text-decoration: underline;
+    }
+    .callout.no-user-travels-warning a:hover {
+        color: #c88a00; /* Darker warning text */
+    }
+
+</style>
+
+<div class="grid-x grid-margin-x">
+    <div class="cell small-12">
+        <div class="grid-x align-justify align-middle page-header-container">
+            <div class="cell shrink">
+                <h1 class="page-title">Мои путешествия</h1>
+            </div>
+            <div class="cell shrink">
+                <a href="{% url 'travel_create' %}" class="button add-travel-button">+ Добавить новое путешествие</a>
+            </div>
+        </div>
+        <hr class="page-hr">
+        {% if travels %}
+            <div class="grid-x grid-margin-x small-up-1 medium-up-2 large-up-3 travel-card-list">
+                {% for travel in travels %}
+                    <div class="cell"> {# Removed .column for consistency with travel_list.html #}
+                        <div class="card travel-item-card">
+                            {% with first_image=travel.images.first %}
+                                {% if first_image %}
+                                    <img src="{{ first_image.get_display_url }}" alt="Фото {{ travel.title }}" class="card-travel-image">
+                                {% else %}
+                                    <img src="https://placehold.co/400x200/E0E0E0/757575?text=Нет+фото&font=roboto" alt="Нет фото для {{ travel.title }}" class="card-travel-image">
+                                {% endif %}
+                            {% endwith %}
+                            <div class="card-section">
+                                <h4><a href="{{ travel.get_absolute_url }}">{{ travel.title }}</a></h4>
+                                <p><strong>Место:</strong> {{ travel.location }}</p>
+                                {% if travel.cost %}
+                                <p><strong>Стоимость:</strong> {{ travel.cost }} у.е.</p>
+                                {% endif %}
+                                {% if travel.mobility_rating %}
+                                <p><small>Передвижение: {{ travel.get_mobility_rating_display }}</small></p>
+                                {% endif %}
+                                {% if travel.safety_rating %}
+                                <p><small>Безопасность: {{ travel.get_safety_rating_display }}</small></p>
+                                {% endif %}
+                                <p class="travel-description">{{ travel.description|truncatewords:15 }}</p>
+                                <div class="card-actions">
+                                    <a href="{{ travel.get_absolute_url }}" class="button small hollow">Подробнее</a>
+                                    <a href="{% url 'travel_edit' travel.pk %}" class="button small primary hollow">Редактировать</a>
+                                    <a href="{% url 'travel_delete' travel.pk %}" class="button small alert hollow">Удалить</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if is_paginated %}
+                 <ul class="pagination text-center" role="navigation" aria-label="Pagination"> {# Changed to ul for consistency #}
+                    {% if page_obj.has_previous %}
+                        <li class="pagination-previous"><a href="?page={{ page_obj.previous_page_number }}" aria-label="Предыдущая страница">Предыдущая</a></li>
+                    {% else %}
+                        <li class="pagination-previous disabled">Предыдущая</li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="current"><span class="show-for-sr">Текущая страница: </span>{{ num }}</li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li><a href="?page={{ num }}" aria-label="Страница {{ num }}">{{ num }}</a></li>
+                        {% elif num == page_obj.number|add:'-4' and page_obj.number > 4 %}
+                             <li class="ellipsis" aria-hidden="true"></li>
+                        {% elif num == page_obj.number|add:'4' and page_obj.number < page_obj.paginator.num_pages|add:'-3' %}
+                             <li class="ellipsis" aria-hidden="true"></li>
+                        {% elif num == 1 or num == page_obj.paginator.num_pages %}
+                             <li><a href="?page={{ num }}" aria-label="Страница {{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="pagination-next"><a href="?page={{ page_obj.next_page_number }}" aria-label="Следующая страница">Следующая</a></li>
+                    {% else %}
+                        <li class="pagination-next disabled">Следующая</li>
+                    {% endif %}
+                </ul>
+            {% endif %}
+
+        {% else %}
+            <div class="callout no-user-travels-warning"> {# More specific class name #}
+                <p>У вас пока нет ни одного путешествия. <a href="{% url 'travel_create' %}">Хотите добавить первое?</a></p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
